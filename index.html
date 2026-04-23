@@ -151,11 +151,11 @@
       <a href="#" class="btn btn-outline-danger btn-sm w-100 rounded-pill mb-2 py-2 fw-medium d-flex justify-content-center align-items-center">
         <i class="bi bi-headset me-1"></i> ติดต่อผู้ดูแลระบบ
       </a>
-      <a href="#" onclick="window.logoutApp()" class="btn btn-theme-super btn-sm w-100 rounded-pill py-2 fw-medium d-flex justify-content-center align-items-center">
+      <a href="#" onclick="window.logoutApp()" class="btn btn-danger btn-sm w-100 rounded-pill py-2 fw-medium d-flex justify-content-center align-items-center">
         <i class="bi bi-box-arrow-right me-1"></i> ออกจากระบบ
       </a>
     </div>
-</aside>
+  </aside>
 
   <div class="slip-main">
     <nav class="navbar navbar-expand-lg slip-navbar d-flex justify-content-between align-items-center">
@@ -185,6 +185,21 @@
         
         <div class="col-lg-5">
             
+            <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                <div class="text-warning fw-medium" style="font-size: 0.85rem;"><i class="bi bi-lightning-charge-fill"></i> เมนูด่วน</div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.75rem;" onclick="clearForm()" title="ล้างค่าทั้งหมด">
+                        <i class="bi bi-trash"></i> ล้าง
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;" onclick="saveFavorite()" title="บันทึกรายการปัจจุบัน">
+                        <i class="bi bi-bookmark-plus"></i> บันทึกไว้
+                    </button>
+                    <button class="btn btn-sm btn-warning py-1 px-2 fw-bold text-dark" style="font-size: 0.75rem;" onclick="loadFavorite()" title="โหลดรายการที่บันทึกไว้">
+                        <i class="bi bi-star-fill"></i> ใช้รายการโปรด
+                    </button>
+                </div>
+            </div>
+
             <div class="form-section-card">
                 <div class="form-section-title"><i class="bi bi-phone"></i> ตั้งค่าโทรศัพท์ & แบตเตอรี่</div>
                 <div class="row g-2 align-items-end">
@@ -327,6 +342,65 @@
             }
         });
     }
+
+    // --------------------------------------------------------
+    // ฟังก์ชัน: การจัดการ เมนูด่วน (Clear / Save / Load)
+    // --------------------------------------------------------
+    const STORAGE_KEY = 'slipFav_KTB_IN_5';
+
+    window.clearForm = function() {
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0,5);
+        if(document.getElementById('datetime_plus_one')) document.getElementById('datetime_plus_one').value = timeStr;
+        
+        if(document.getElementById('battery')) {
+            document.getElementById('battery').value = 100;
+            updateBatteryUI();
+        }
+        const btnPower = document.getElementById('powerSavingMode');
+        if(btnPower && btnPower.classList.contains('btn-warning')) {
+            togglePowerSavingMode();
+        }
+
+        if(document.getElementById('senderaccount1')) document.getElementById('senderaccount1').value = 'XXX-X-XX875-3';
+        if(document.getElementById('money01')) document.getElementById('money01').value = '30,365.00';
+        
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const localISO = now.toISOString().slice(0, 16);
+        if(document.getElementById('datetime')) document.getElementById('datetime').value = localISO;
+        
+        if(document.getElementById('bank1')) document.getElementById('bank1').selectedIndex = 0;
+        if(document.getElementById('receiveraccount')) document.getElementById('receiveraccount').value = 'XXX-X-XX142-6';
+
+        if(window.updateDisplay) window.updateDisplay();
+    };
+
+    window.saveFavorite = function() {
+        const favData = {
+            sAcc1: document.getElementById('senderaccount1') ? document.getElementById('senderaccount1').value : '',
+            money01: document.getElementById('money01') ? document.getElementById('money01').value : '',
+            b1: document.getElementById('bank1') ? document.getElementById('bank1').value : '',
+            rAcc: document.getElementById('receiveraccount') ? document.getElementById('receiveraccount').value : ''
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(favData));
+        alert('⭐ บันทึกรายการนี้เป็น "รายการโปรด" เรียบร้อยแล้ว!');
+    };
+
+    window.loadFavorite = function() {
+        const savedStr = localStorage.getItem(STORAGE_KEY);
+        if (savedStr) {
+            const favData = JSON.parse(savedStr);
+            
+            if(favData.sAcc1 !== undefined && document.getElementById('senderaccount1')) document.getElementById('senderaccount1').value = favData.sAcc1;
+            if(favData.money01 !== undefined && document.getElementById('money01')) document.getElementById('money01').value = favData.money01;
+            if(favData.b1 !== undefined && document.getElementById('bank1')) document.getElementById('bank1').value = favData.b1;
+            if(favData.rAcc !== undefined && document.getElementById('receiveraccount')) document.getElementById('receiveraccount').value = favData.rAcc;
+
+            if(window.updateDisplay) window.updateDisplay();
+        } else {
+            alert('⚠️ คุณยังไม่ได้บันทึกรายการโปรด');
+        }
+    };
 </script>
 
 <script src="js/slipktb5.js"></script> 
